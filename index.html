@@ -1142,6 +1142,7 @@ if(tableSliderTrack){
     const width=tableSliderTrack.clientWidth||1; 
     const index=Math.round(tableSliderTrack.scrollLeft/width); 
     if(tableColors[index]){ $("selectedTableColorText").textContent=tableColors[index]; } 
+    updateAllHomepageButtons(); 
   }); 
 } 
 function slideImages(id,direction){ 
@@ -1193,10 +1194,11 @@ function updateAllHomepageButtons(){
   document.querySelectorAll(".btn-cart").forEach(btn=>{ 
     const text=btn.getAttribute("onclick")||""; 
     const match=text.match(/toggleCart\('([^']+)'/); 
-    const pName=match?match[1]:null; 
+    let pName=match?match[1]:null; 
+    if(!pName&&text.indexOf("addTableToCart")>-1) pName="Sewing Machine Top Table ["+getSelectedTableColor()+"]"; 
     if(!pName) return; 
     const found=cart.some(i=>i.name===pName); 
-    btn.textContent=found?"❌ Remove from Cart":"🛒 Add to Cart"; 
+    btn.textContent=found?"✓ In Cart · Tap to Remove":"🛒 Add to Cart"; 
     btn.classList.toggle("in-cart",found); 
   }); 
 } 
@@ -1935,6 +1937,8 @@ function stopLive(){
 
 <!-- Topper UI patch: confirm dialogs, cart animation, smooth popups -->
 <style>
+/* button already in cart */
+.btn-cart.in-cart{background:#e8f5e9;color:#2e7d32;border:2px solid #2e7d32;padding:9px}
 /* press, hover, focus */
 .btn-online,.btn-cart,.btn-submit,.btn-close,.auth-header-btn,.cart-btn-qty,.cart-btn-remove{transition:transform .12s ease,filter .2s ease,background .25s ease}
 .btn-online:active,.btn-cart:active,.btn-submit:active,.btn-close:active,.auth-header-btn:active,.cart-btn-qty:active,.cart-btn-remove:active{transform:scale(.95)}
@@ -2120,6 +2124,8 @@ button:focus-visible{outline:3px solid #ffab00;outline-offset:2px}
           toast("Removed from cart");
           return;
         }
+        var okAdd=await askConfirm({icon:"\uD83D\uDED2",title:"Add to cart?",text:name+" \u2013 \u20B9"+Number(price).toLocaleString("en-IN")+" will be added to your cart.",okText:"Add to cart",cancelText:"Not now"});
+        if(!okAdd) return;
         origToggle.apply(self,args);
         if(cartHas(name)){popBtn(btn);flyToCart(btn);toast("Added to cart");}
       };
